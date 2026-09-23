@@ -15,7 +15,7 @@ four problems, each corresponding to one subfolder here.
 ## Repository structure
 
 ```
-Code/
+RKHS_MOR/
 ├── Common/              Shared MATLAB utilities used by all four experiments
 │   └── MOR_methods/     Hyperbolic_H2 / DirectRBF / SmoothRKHS solvers for the equilibrium function
 ├── Exp1_polyfit/        Section 7.1 — polynomial fitting

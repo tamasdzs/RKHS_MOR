@@ -1,5 +1,5 @@
 %----------------------------------------------------------------------------
-% Vectorized assembly of the CDC equilibrium function residual vector F.
+% Vectorized assembly of the Hyperbolic_H2 equilibrium function residual vector F.
 % (C) Tamas Dozsa, Andrea Angino, Rolf Krause, Matthias Voigt 2026.
 % E-mail: dozsa.tamas@sztaki.hu
 %

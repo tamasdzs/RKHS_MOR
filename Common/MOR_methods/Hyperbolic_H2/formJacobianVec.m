@@ -1,5 +1,5 @@
 %----------------------------------------------------------------------------
-% Vectorized assembly of the Jacobian of the CDC equilibrium function.
+% Vectorized assembly of the Jacobian of the Hyperbolic_H2 equilibrium function.
 % (C) Tamas Dozsa, Andrea Angino, Rolf Krause, Matthias Voigt 2026.
 % E-mail: dozsa.tamas@sztaki.hu
 %

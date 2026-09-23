@@ -23,7 +23,7 @@ clearvars; close all;
 
 cd(fileparts(mfilename('fullpath')));
 addpath("../Common");
-addpath("../Common/MOR_methods/CDC");
+addpath("../Common/MOR_methods/Hyperbolic_H2");
 addpath("../Common/MOR_methods/DirectRBF");
 
 %% User settings
@@ -246,14 +246,14 @@ for r = r_values
 
     if run_GMT
 
-        CDC_action = @(fom_coeffs, gmt_coeffs, gmt_centers, r_ord) ...
-            CDC_local(fom_coeffs, gmt_coeffs, gmt_centers, r_ord);
+        Hyperbolic_H2_action = @(fom_coeffs, gmt_coeffs, gmt_centers, r_ord) ...
+            Hyperbolic_H2_local(fom_coeffs, gmt_coeffs, gmt_centers, r_ord);
 
         tic;
 
         [FOM, FOM_hat, ROM, ROM_hat] = runInGMTspaceReuseFOM( ...
             xi, xi_hat, res_k, lambda_k, ...
-            gamma_map, gamma_inv, r, CDC_action, ...
+            gamma_map, gamma_inv, r, Hyperbolic_H2_action, ...
             c_gmt, gmt_ker_coeffs, lambda_gmt, ONLY_PROJ);
 
         runtimes.GMT = toc;
@@ -343,8 +343,8 @@ end
 
 %% Helper functions
 
-function rom_centers = CDC_local(fom_coeffs, gmt_coeffs, gmt_centers, r)
-% CDC in ambient H2(D) space, called by runInGMTspaceReuseFOM.
+function rom_centers = Hyperbolic_H2_local(fom_coeffs, gmt_coeffs, gmt_centers, r)
+% Hyperbolic_H2 in ambient H2(D) space, called by runInGMTspaceReuseFOM.
 n = length(fom_coeffs);
 lambda = gmt_centers{end}.';
 res = zeros(n, 1);

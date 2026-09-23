@@ -1,5 +1,5 @@
 %----------------------------------------------------------------------------
-% Vectorized derivative of the CDC equilibrium function with respect to the free ROM centers.
+% Vectorized evaluation of the elementary Blaschke product term used by the Hyperbolic_H2 equilibrium function.
 % (C) Tamas Dozsa, Andrea Angino, Rolf Krause, Matthias Voigt 2026.
 % E-mail: dozsa.tamas@sztaki.hu
 %
@@ -8,23 +8,15 @@
 % Refactored with the help of Claude Sonnet
 %----------------------------------------------------------------------------
 
-function J = dfaidajVec(c,E,Ball,alpha,n)
+function B = bprodVec(a,z)
 
-M = size(E,2);
+A = reshape(a,[],1);
+Z = reshape(z,1,[]);
 
-J = zeros(M,n);
+terms = (Z-A)./(1-conj(A).*Z);
 
-w = c(:).*conj(alpha(:)).*Ball(:);
+B = prod(terms,1);
 
-for j=1:n
+B = reshape(B,size(z));
 
-    Ej = E(:,j);
-
-    for i=1:M
-
-        if i~=j
-            J(i,j) = -(w.'*(E(:,i).*Ej));
-        end
-
-    end
 end

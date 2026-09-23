@@ -19,7 +19,7 @@ clear java;      % Forces a deeper flush of the JVM/external pathways
 
 %% Add needed paths
 addpath("../Common");
-addpath("../Common/MOR_methods/CDC");
+addpath("../Common/MOR_methods/Hyperbolic_H2");
 addpath("../Common/MOR_methods/SmoothRKHS");
 %addpath("../matlab2tikz/src/"); % For exporting tikz figures
 
@@ -63,7 +63,7 @@ runtimes.NoGMT = toc;
 
 % The method to be used in the ambient space
 ambient_method = @(fom_coeffs, gmt_coeffs, gmt_centers, r) ...
-    CDC(fom_coeffs, gmt_coeffs, gmt_centers, r);
+    Hyperbolic_H2(fom_coeffs, gmt_coeffs, gmt_centers, r);
 
 % Retrieve FOM & ROM
 tic;
@@ -178,8 +178,8 @@ disp('Data successfully exported to Output/perr.csv!');
 
 %% Helper functions
 
-% CDC method
-function rom_centers = CDC(fom_coeffs, gmt_coeffs, gmt_centers, r)
+% Hyperbolic_H2 method
+function rom_centers = Hyperbolic_H2(fom_coeffs, gmt_coeffs, gmt_centers, r)
     n = length(fom_coeffs);
 
     % Compute residuals and mirror-image poles of FOM

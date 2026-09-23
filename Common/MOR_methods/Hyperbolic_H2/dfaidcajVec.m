@@ -1,5 +1,5 @@
 %----------------------------------------------------------------------------
-% Vectorized derivative of the CDC equilibrium function with respect to the fixed ROM centers.
+% Vectorized derivative of the Hyperbolic_H2 equilibrium function with respect to the fixed ROM centers.
 % (C) Tamas Dozsa, Andrea Angino, Rolf Krause, Matthias Voigt 2026.
 % E-mail: dozsa.tamas@sztaki.hu
 %

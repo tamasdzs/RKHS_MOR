@@ -1,5 +1,5 @@
 %----------------------------------------------------------------------------
-% Hybrid Newton method to find zeros of the CDC equilibrium function.
+% Hybrid Newton method to find zeros of the Hyperbolic_H2 equilibrium function.
 % (C) Tamas Dozsa, Andrea Angino, Rolf Krause, Matthias Voigt 2026.
 % E-mail: dozsa.tamas@sztaki.hu
 %

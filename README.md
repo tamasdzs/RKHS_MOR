@@ -17,7 +17,7 @@ four problems, each corresponding to one subfolder here.
 ```
 Code/
 ├── Common/              Shared MATLAB utilities used by all four experiments
-│   └── MOR_methods/     CDC / DirectRBF / SmoothRKHS solvers for the equilibrium function
+│   └── MOR_methods/     Hyperbolic_H2 / DirectRBF / SmoothRKHS solvers for the equilibrium function
 ├── Exp1_polyfit/        Section 7.1 — polynomial fitting
 ├── Exp2_SVM/            Section 7.2 — MOR on a support vector machine classifier
 │   └── train_svm/       Python code that trains the SVM FOM consumed by Exp2_SVM.m
@@ -119,9 +119,5 @@ to `Exp4_PDE/Output/`.
 ## The `Common/` folder
 
 All four experiments share the RKHS/GMT machinery in `Common/`: kernel-slice Gram–Schmidt
-orthogonalization, GMT-space transformations, and the equilibrium-function solvers (`CDC`,
-`DirectRBF`, `SmoothRKHS`) used to find norm-optimal reduced-order kernel centers. A handful of
-functions in `Common/` carry an `_SVM` suffix (e.g. `RKHS_GS_Chol_SVM.m`); these are variants
-used only by `Exp2_SVM/` with slightly different regularization/truncation choices than the
-versions the other three experiments use — kept separate rather than merged, since both were
-independently validated against their respective experiments.
+orthogonalization, GMT-space transformations, and the equilibrium-function solvers (`Hyperbolic_H2`,
+`DirectRBF`, `SmoothRKHS`) used to find norm-optimal reduced-order kernel centers.

@@ -17,7 +17,7 @@ rng(20); % 8
 
 %% Load needed directories
 addpath("../Common");
-addpath("../Common/MOR_methods/CDC");
+addpath("../Common/MOR_methods/Hyperbolic_H2");
 addpath("../Common/ReLu2Spline");
 addpath("../Common/splineFitting");
 %addpath("../matlab2tikz/src/"); % For exporting tikz figures

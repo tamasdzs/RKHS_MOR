@@ -152,7 +152,8 @@ def compute_equilibrium_and_jacobian(nodes):
 # =====================================================================
 # 5. EXECUTE DWR OPTIMIZATION FOR RKHS (N=5)
 # =====================================================================
-rkhs_nodes = np.linspace(0.5, 0.95, 5)
+rkhs_nodes = np.linspace(0.6, 0.9, 5)
+rkhs_nodes_orig = rkhs_nodes
 print(f"Initial RKHS Nodes: {rkhs_nodes}\n")
 start_time = time.perf_counter()
 for iteration in range(200):
@@ -167,7 +168,8 @@ for iteration in range(200):
     delta = np.linalg.solve(J_D, D)
     rkhs_nodes = np.sort(np.clip(rkhs_nodes - 0.1*delta, 0.01, 0.99))
 
-rkhs_nodes = np.concatenate((rkhs_nodes, [0.999]))
+rkhs_nodes = np.concatenate(([0.0], rkhs_nodes, [1.0]))
+rkhs_nodes_orig = np.concatenate(([0.0], rkhs_nodes_orig, [1.0]))
 c_opt, _ = solve_projection(rkhs_nodes)
 end_time = time.perf_counter()
 x_dense = np.linspace(0.0, 1.0, 1000)
@@ -189,7 +191,7 @@ def get_hermite_interpolant(mesh, x_dense, G_func, dG_func):
     """
     # Enforce knots strictly at 0 and 1
     mesh = np.asarray(mesh, dtype=float)
-    if mesh[0] != 0.0 or mesh[-1] != 1.0:
+    if mesh[0] != 0.0 or mesh[-1] != 1.0:   
         mesh = np.unique(np.clip(mesh, 0.0, 1.0))
         if mesh[0] != 0.0: mesh = np.insert(mesh, 0, 0.0)
         if mesh[-1] != 1.0: mesh = np.append(mesh, 1.0)
@@ -231,7 +233,7 @@ fem_equi_error = np.linalg.norm(G(x_dense) - y_fem_equi) / np.linalg.norm(G(x_de
 M_equi = len(fem_equi_mesh) - 1
 
 # B. Adapted FEM (clustered around peak x=0.75, plus 0 and 1)
-fem_adapted_mesh = np.linspace(0, 1, 7)
+fem_adapted_mesh = np.linspace(0, 1, 6)
 fem_adapted_mesh = np.concatenate((fem_adapted_mesh,
                                    np.expand_dims(np.array((fem_adapted_mesh[-3] + fem_adapted_mesh[-2])/2), axis=0)))
 fem_adapted_mesh = np.sort(fem_adapted_mesh)
@@ -240,8 +242,8 @@ fem_adapted_error = np.linalg.norm(G(x_dense) - y_fem_adapted) / np.linalg.norm(
 M_adapted = len(fem_adapted_mesh) - 1
 
 # C. Dense Equidistant FEM matching RKHS error level
-M_dense = 10
-fem_dense_mesh = np.linspace(0, 1, M_dense + 1)
+M_dense = 12
+fem_dense_mesh = np.linspace(0, 1, M_dense)
 y_fem_dense = get_hermite_interpolant(fem_dense_mesh, x_dense, G, compute_G_prime_DWR)
 dense_error = np.linalg.norm(G(x_dense) - y_fem_dense) / np.linalg.norm(G(x_dense))
     
@@ -255,6 +257,7 @@ fig.suptitle('DWR-Driven Optimal RKHS vs. Cubic Hermite FEM (High-Precision DWR 
 axes[0, 0].plot(x_dense, G(x_dense), 'k-', label='True Solution $G(x)$', linewidth=2.5)
 axes[0, 0].plot(x_dense, y_rkhs, 'r--', label='DWR-RKHS Solution ($N=5$)', linewidth=2)
 axes[0, 0].scatter(rkhs_nodes, G(rkhs_nodes), color='red', s=80, zorder=5, label='DWR Optimal Nodes')
+axes[0, 0].scatter(rkhs_nodes_orig, G(rkhs_nodes_orig), color='green', s=80, zorder=5, label='Initial Nodes')
 axes[0, 0].set_title(f'Proposed DWR-RKHS (5 free nodes)\nRelative $L^2$ Error: {rkhs_error:.2e}')
 axes[0, 0].grid(True)
 axes[0, 0].legend(loc='upper left')
@@ -279,7 +282,7 @@ axes[1, 0].legend(loc='upper left')
 axes[1, 1].plot(x_dense, G(x_dense), 'k-', label='True Solution $G(x)$', linewidth=2.5)
 axes[1, 1].plot(x_dense, y_fem_dense, 'm--', label=f'Dense FEM ($M={M_dense}$ elements)', linewidth=2)
 axes[1, 1].scatter(fem_dense_mesh, G(fem_dense_mesh), color='magenta', s=60, zorder=5, label='Dense Nodes')
-axes[1, 1].set_title(f'High-Resolution Equidistant FEM ({M_dense+1} nodes)\nRelative $L^2$ Error: {dense_error:.2e}')
+axes[1, 1].set_title(f'High-Resolution Equidistant FEM ({M_dense} nodes)\nRelative $L^2$ Error: {dense_error:.2e}')
 axes[1, 1].grid(True)
 axes[1, 1].legend(loc='upper left')
 

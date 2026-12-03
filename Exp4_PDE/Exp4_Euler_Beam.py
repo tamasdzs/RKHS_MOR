@@ -3,7 +3,7 @@
 # (C) Tamas Dozsa, Andrea Angino, Rolf Krause, Matthias Voigt 2026.
 # E-mail: dozsa.tamas@sztaki.hu
 #
-# Last modified: 23.09.2026
+# Last modified: 03.12.2026
 #
 # Refactored with the help of Claude Sonnet
 #----------------------------------------------------------------------------
@@ -168,8 +168,8 @@ for iteration in range(200):
     delta = np.linalg.solve(J_D, D)
     rkhs_nodes = np.sort(np.clip(rkhs_nodes - 0.1*delta, 0.01, 0.99))
 
-rkhs_nodes = np.concatenate(([0.0], rkhs_nodes, [1.0]))
-rkhs_nodes_orig = np.concatenate(([0.0], rkhs_nodes_orig, [1.0]))
+rkhs_nodes = np.concatenate(([0.0], rkhs_nodes, [0.999]))
+rkhs_nodes_orig = np.concatenate(([0.0], rkhs_nodes_orig, [0.999]))
 c_opt, _ = solve_projection(rkhs_nodes)
 end_time = time.perf_counter()
 x_dense = np.linspace(0.0, 1.0, 1000)
@@ -189,12 +189,12 @@ def get_hermite_interpolant(mesh, x_dense, G_func, dG_func):
     """
     Constructs a C1 cubic Hermite spline interpolant across [0, 1].
     """
-    # Enforce knots strictly at 0 and 1
+    # Enforce knots strictly at 0 and 0.999
     mesh = np.asarray(mesh, dtype=float)
-    if mesh[0] != 0.0 or mesh[-1] != 1.0:   
-        mesh = np.unique(np.clip(mesh, 0.0, 1.0))
+    if mesh[0] != 0.0 or mesh[-1] != 0.999:   
+        mesh = np.unique(np.clip(mesh, 0.0, 0.999))
         if mesh[0] != 0.0: mesh = np.insert(mesh, 0, 0.0)
-        if mesh[-1] != 1.0: mesh = np.append(mesh, 1.0)
+        if mesh[-1] != 0.999: mesh = np.append(mesh, 0.999)
         
     M = len(mesh) - 1
     y_fem = np.zeros_like(x_dense)
@@ -233,10 +233,8 @@ fem_equi_error = np.linalg.norm(G(x_dense) - y_fem_equi) / np.linalg.norm(G(x_de
 M_equi = len(fem_equi_mesh) - 1
 
 # B. Adapted FEM (clustered around peak x=0.75, plus 0 and 1)
-fem_adapted_mesh = np.linspace(0, 1, 6)
-fem_adapted_mesh = np.concatenate((fem_adapted_mesh,
-                                   np.expand_dims(np.array((fem_adapted_mesh[-3] + fem_adapted_mesh[-2])/2), axis=0)))
-fem_adapted_mesh = np.sort(fem_adapted_mesh)
+fem_adapted_mesh = np.linspace(0.6, 0.9, 5)
+fem_adapted_mesh = np.concatenate(([0], fem_adapted_mesh, [1]))
 y_fem_adapted = get_hermite_interpolant(fem_adapted_mesh, x_dense, G, compute_G_prime_DWR)
 fem_adapted_error = np.linalg.norm(G(x_dense) - y_fem_adapted) / np.linalg.norm(G(x_dense))
 M_adapted = len(fem_adapted_mesh) - 1
@@ -257,7 +255,6 @@ fig.suptitle('DWR-Driven Optimal RKHS vs. Cubic Hermite FEM (High-Precision DWR 
 axes[0, 0].plot(x_dense, G(x_dense), 'k-', label='True Solution $G(x)$', linewidth=2.5)
 axes[0, 0].plot(x_dense, y_rkhs, 'r--', label='DWR-RKHS Solution ($N=5$)', linewidth=2)
 axes[0, 0].scatter(rkhs_nodes, G(rkhs_nodes), color='red', s=80, zorder=5, label='DWR Optimal Nodes')
-axes[0, 0].scatter(rkhs_nodes_orig, G(rkhs_nodes_orig), color='green', s=80, zorder=5, label='Initial Nodes')
 axes[0, 0].set_title(f'Proposed DWR-RKHS (5 free nodes)\nRelative $L^2$ Error: {rkhs_error:.2e}')
 axes[0, 0].grid(True)
 axes[0, 0].legend(loc='upper left')

@@ -12,12 +12,14 @@
 clear all;
 close all;
 
+digits(100);
+
 %% Seed random generator
 rng(20); % 8
 
 %% Load needed directories
 addpath("../Common");
-addpath("../Common/MOR_methods/Hyperbolic_H2");
+addpath("../Common/MOR_methods/CDC");
 addpath("../Common/ReLu2Spline");
 addpath("../Common/splineFitting");
 %addpath("../matlab2tikz/src/"); % For exporting tikz figures
@@ -129,7 +131,7 @@ for k=1:test_num
 
     % Evaluation grid
     N = 1000;
-    t = linspace(min(lambda), max(lambda), N);
+    t = linspace(-d, d, N);
 
     % Evaluate FOM and ROMs
     FOM_eval = eval_kernel_model_GMT(t, FOM.coeffs, FOM.gmt_coeffs_tight, ...
@@ -167,8 +169,8 @@ for k=1:test_num
     lsq_err.eim(k) = sum((real(FOM_eval) - real(EIM)).^2)/N;
     lsq_err.prune(k) = sum((real(FOMnn_eval) - real(prNN_eval)).^2)/N;
 
-    improvement.prop.lsq(k) = lsq_err.eim(k) - lsq_err.prop(k);
-    improvement.propeim.lsq(k) = lsq_err.eim(k) - lsq_err.propeim(k);
+    improvement.prop.lsq(k) = log10(lsq_err.prop(k)) - log10(lsq_err.eim(k));
+    improvement.propeim.lsq(k) = log10(lsq_err.propeim(k))  - log10(lsq_err.eim(k));
     
     % RKHS norm-error
     rel = sqrt(RKHS_inner(xi, FOM.res, FOM.lambda, FOM.res, FOM.lambda));
@@ -182,43 +184,43 @@ for k=1:test_num
     rkhs_err.eim(k) = sqrt(RKHS_inner(xi, [FOM.res; -eim_res], [FOM.lambda; eim_lambda], ...
          [FOM.res; -eim_res], [FOM.lambda; eim_lambda]))/rel;
     
-    improvement.prop.rkhs(k) = rkhs_err.eim(k) - rkhs_err.prop(k);
-    improvement.propeim.rkhs(k) = rkhs_err.eim(k) - rkhs_err.propeim(k);
+    improvement.prop.rkhs(k) = log10(rkhs_err.prop(k)) - log10(rkhs_err.eim(k));
+    improvement.propeim.rkhs(k) = log10(rkhs_err.propeim(k)) - log10(rkhs_err.eim(k));
 
     %% Plot
     if k==r_plot_ind
-        G = abs(FOM_eval + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.');
-        G_p = abs(pROM_eval + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.');
-        G_pE = abs(pROM_eval_eim + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.');
-        G_E = abs(EIM + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.');
+        G = FOM_eval + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.';
+        G_p = pROM_eval + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.';
+        G_pE = pROM_eval_eim + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.';
+        G_E = EIM + nnFOM.spline.beta0 + nnFOM.spline.beta1.*t.';
 
         figure;
         subplot(221);
-        semilogy(t, G, 'LineWidth', 3); hold on;
-        semilogy(t, G_p, 'LineWidth', 2);
+        plot(t, G, 'LineWidth', 3); hold on;
+        plot(t, G_p, 'LineWidth', 2);
         legend('F', 'G_p', 'r--', 'interpreter', 'latex');
         xlabel('$\Omega = [\Delta, T]$', 'Interpreter', 'latex');
-        ylabel('$log(|F(x)|)$','Interpreter', 'latex');
+        ylabel('$F(x)$','Interpreter', 'latex');
         grid on;
         axis tight;
         drawnow;
 
         subplot(222);
-        semilogy(t, G, 'LineWidth', 3); hold on;
-        semilogy(t, G_E, 'g--', 'LineWidth', 2);
+        plot(t, G, 'LineWidth', 3); hold on;
+        plot(t, G_E, 'g--', 'LineWidth', 2);
         legend('F', 'G_E', 'interpreter', 'latex');
         xlabel('$\Omega = [\Delta, T]$', 'Interpreter', 'latex');
-        ylabel('$log(|F(x)|)$','Interpreter', 'latex');
+        ylabel('$F(x)$','Interpreter', 'latex');
         grid on;
         axis tight;
         drawnow;
 
         subplot(2,2,[3, 4]);
-        semilogy(t, G, 'LineWidth', 3); hold on;
-        semilogy(t, G_pE, 'c--', 'LineWidth', 2);
+        plot(t, G, 'LineWidth', 3); hold on;
+        plot(t, G_pE, 'c--', 'LineWidth', 2);
         legend('F', 'G_pE', 'interpreter', 'latex');
         xlabel('$\Omega = [\Delta, T]$', 'Interpreter', 'latex');
-        ylabel('$log(|F(x)|)$','Interpreter', 'latex');
+        ylabel('$F(x)$','Interpreter', 'latex');
         grid on;
         axis tight;
         drawnow;
